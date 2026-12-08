@@ -118,6 +118,7 @@ main{
 .btns .btn{white-space:nowrap;flex:0 1 auto}
 @media (max-width:360px){
   .btns .btn{flex:1 1 0;padding-inline:8px;font-size:17px}
+  .wl{font-size:9px;padding:1px 6px}   /* 狭幅でバナー右肩と重ならないよう縮小 */
 }
 
 /* ---- コースバーの影と「のこり」表示が重ならないよう少し離す ---- */
@@ -177,6 +178,7 @@ main{
   main>.banner{font-size:clamp(20px,8vh,30px)}
   .btn{min-height:44px}
   .pips span{width:22px;border-width:2px}
+  main>.banner{justify-self:start}     /* 「画面ON固定中」バッジとの重なり回避 */
 }
 
 /* =========================================================
