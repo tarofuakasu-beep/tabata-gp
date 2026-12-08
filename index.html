@@ -205,7 +205,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       <div class="time" id="time">のこり 3:50</div>
       <div class="score" id="score" aria-live="polite">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffc400" stroke="#111" stroke-width="1.8"/><circle cx="12" cy="12" r="7.6" fill="#ffe35a" stroke="#d08a00" stroke-width="1"/><path d="M12 6.2l1.7 3.6 3.9.5-2.9 2.7.7 3.9-3.4-1.9-3.4 1.9.7-3.9-2.9-2.7 3.9-.5z" fill="#fff" stroke="#c07000" stroke-width=".8" stroke-linejoin="round"/></svg>
-        <span><small>SCORE</small><b id="scoreN">0</b><i>PT</i></span>
+        <span><small>TOTAL</small><b id="scoreN">0</b><i>PT</i></span>
         <em class="bonus" id="bonus" hidden>BONUS +15</em>
       </div>
     </div>
@@ -316,7 +316,9 @@ const SFX={
 function sfx(k,a){if(!ac||muted)return;try{SFX[k](a)}catch(e){}}
 
 /* ================= TIMER ================= */
-const S={score:0,shown:0,phase:'idle',set:1,t0:0,paused:0,running:false,fired:new Set,lastNum:null};
+let T0=0;try{T0=Math.max(0,parseInt(localStorage.getItem('tgp-total'))||0)}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const S={total:T0,score:0,shown:T0,phase:'idle',set:1,t0:0,paused:0,running:false,fired:new Set,lastNum:null};
 const DUR={ready:READY,work:WORK,rest:REST};
 const EVENTS={ready:[[0,'pu'],[1,'pu'],[2,'pu']],work:[[17,'tick',3],[18,'tick',2],[19,'tick',1]],rest:[[7,'pu'],[8,'pu'],[9,'pu']]};
 const el=()=>S.running?(performance.now()-S.t0)/1000:S.paused;
@@ -352,13 +354,14 @@ function render(){
   $('lamps').classList.toggle('on',ph==='ready'||(ph==='work'&&S.set===1&&e<1.2));
   const rem=remaining(),done=1-rem/TOTAL;$('fill').style.width=`calc(${(done*100).toFixed(2)}% - ${done*28}px)`;$('star').style.left=`calc(12px + ${(done*100).toFixed(2)}% - ${done*40}px)`;
   const rs=Math.ceil(rem);$('time').textContent=ph==='finish'?'全8セット完走！ おつかれさま！':`のこり ${Math.floor(rs/60)}:${String(rs%60).padStart(2,'0')}${S.running||ph==='idle'?'':'　— PAUSE —'}`;
-  $('sub').textContent={idle:'20秒運動 × 10秒休憩 × 8セット',ready:'スタートまで',work:S.set===SETS?'ラストスパート！ +15PT':S.set>=6?'ボーナスタイム！ +15PT':'全力でいこう！ +10PT',rest:n<=3?'次のセットへ準備！':'ひと息ついて…',finish:`SCORE ${S.score} PT`}[ph];
+  $('sub').textContent={idle:'20秒運動 × 10秒休憩 × 8セット',ready:'スタートまで',work:S.set===SETS?'ラストスパート！ +15PT':S.set>=6?'ボーナスタイム！ +15PT':'全力でいこう！ +10PT',rest:n<=3?'次のセットへ準備！':'ひと息ついて…',finish:`+${S.score} PT GET!  TOTAL ${S.total}`}[ph];
   $('bonus').hidden=!((ph==='work'&&S.set>=6)||(ph==='rest'&&S.set>=5));
   $('pips').innerHTML=Array.from({length:SETS},(_,i)=>{const k=i+1,c=ph==='finish'||k<S.set||(k===S.set&&ph==='rest')?'done':(k===S.set&&ph!=='idle'?'now':'');return`<span class="${c}">${c==='done'?'★':k}</span>`}).join('');
   const sb=$('startBtn');const lbl=S.running?'❚❚ PAUSE':ph==='finish'?'▶ AGAIN':(ph==='idle'?'▶ START':'▶ RESUME');if(sb.textContent!==lbl){sb.textContent=lbl;sb.classList.toggle('pause',S.running)}
 }
 const ptsFor=k=>k>=6?15:10;
-function award(k){const pts=ptsFor(k);S.score+=pts;const target=S.score;
+function saveTotal(){try{localStorage.setItem('tgp-total',String(S.total))}catch(e){}}
+function award(k){const pts=ptsFor(k);S.score+=pts;S.total+=pts;saveTotal();const target=S.total;
   const f=document.createElement('div');f.className='fly'+(pts>10?' b15':'');f.innerHTML=`+${pts}${pts>10?'<small>BONUS!</small>':''}`;document.body.appendChild(f);
   const r=$('ring').getBoundingClientRect(),sc=$('score').getBoundingClientRect(),fw=f.offsetWidth,fh=f.offsetHeight;
   const x0=r.left+r.width/2-fw/2,y0=r.top+r.height*.3-fh/2,x1=sc.left+sc.width/2-fw/2,y1=sc.top+sc.height/2-fh/2;
@@ -371,7 +374,7 @@ function sparkle(sc,big){const x=sc.left+sc.width/2,y=sc.top+sc.height/2,n=big?1
   for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.4,sp=(big?3:2)+Math.random()*(big?4:2.5);
     add(x,y,Math.cos(a)*sp,Math.sin(a)*sp,{star:true,c:i%3?'#ffd400':'#fff',life:big?38:26,g:.12,s:big?8+Math.random()*6:6+Math.random()*4})}
   if(big){const r=document.createElement('div');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),700)}}
-function countTo(target){const from=S.shown,t0=performance.now();const st=now=>{const k=Math.min(1,(now-t0)/450);S.shown=Math.round(from+(target-from)*k);$('scoreN').textContent=S.shown;if(k<1&&S.score===target)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function countTo(target){const from=S.shown,t0=performance.now();const st=now=>{const k=Math.min(1,(now-t0)/450);S.shown=Math.round(from+(target-from)*k);$('scoreN').textContent=S.shown;if(k<1&&S.total===target)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function finish(){S.running=false;S.paused=0;enter('finish');S.set=SETS;confetti();releaseWake()}
 function start(){initAudio();
   if(S.phase==='finish')resetAll(true);
@@ -379,7 +382,7 @@ function start(){initAudio();
   else{S.running=true;S.t0=performance.now()-S.paused*1000}
   grabWake();render();tick()}
 function pause(){S.paused=el();S.running=false;releaseWake();render()}
-function resetAll(silent){S.running=false;S.score=0;S.shown=0;$('scoreN').textContent=0;document.querySelectorAll('.fly').forEach(f=>f.remove());S.set=1;S.paused=0;S.lastNum=null;enter('idle');parts.length=0;releaseWake();render()}
+function resetAll(silent){S.running=false;S.score=0;S.shown=S.total;$('scoreN').textContent=S.total;document.querySelectorAll('.fly').forEach(f=>f.remove());S.set=1;S.paused=0;S.lastNum=null;enter('idle');parts.length=0;releaseWake();render()}
 function toggle(){initAudio();if(S.running){sfx('kacha');pause()}else{if(S.phase==='idle'||S.phase==='finish')sfx('pikon');else sfx('pikon');start()}}
 /* ================= WAKE LOCK ================= */
 TGPWake.onchange=a=>{$('wl').hidden=!a};
@@ -418,7 +421,7 @@ addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT'&&e.code!=
   else if(e.key==='r'||e.key==='R'){kd($('resetBtn'));initAudio();sfx('kacha');resetAll()}
   else if(e.key==='m'||e.key==='M'){mb.click()}});
 addEventListener('keyup',e=>{if(e.code==='Space')e.preventDefault()},true);
-muteUI();render();loop();
+muteUI();$('scoreN').textContent=S.total;render();loop();
 }
 </script>
 <script src="./js/sw-register.js"></script>
