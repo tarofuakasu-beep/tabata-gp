@@ -1,5 +1,5 @@
 /* TABATA GRAND PRIX - Service Worker (オフライン対応) */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'tabata-gp-' + VERSION;
 
 const PRECACHE = [
