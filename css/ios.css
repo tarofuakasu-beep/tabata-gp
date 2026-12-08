@@ -1,0 +1,193 @@
+/* =========================================================
+   TABATA GRAND PRIX — iOS / ホーム画面アプリ用の上書きCSS
+   index.html の <style> の「後」に読み込むこと。
+   前提: <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+   ========================================================= */
+
+/* ---- safe-area を変数化（テスト時はここを上書きして疑似確認できる） ---- */
+:root{
+  --sat:env(safe-area-inset-top,0px);
+  --sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+  --strip:22px;               /* チェッカー帯の高さ（元CSSと同じ） */
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+
+/* ---- 画面全体: 高さ・ラバーバンド防止・タッチ挙動 ---- */
+html{
+  height:100vh;height:100dvh;
+  overflow:hidden;
+  overscroll-behavior:none;
+  touch-action:manipulation;          /* ダブルタップズーム防止 */
+  background:#0d0f24;                 /* 万一の隙間（回転アニメ中等）は暗色で */
+}
+body{
+  /* fixed で全画面に貼り付けて iOS のラバーバンド/スクロールを根絶 */
+  position:fixed;inset:0;
+  width:auto;height:auto;
+  min-height:100vh;min-height:100dvh;
+  overflow:hidden;
+  overscroll-behavior:none;
+  touch-action:manipulation;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none;
+}
+*{-webkit-touch-callout:none}
+
+/* ---- ボタン: iOS 既定スタイルの打ち消し ---- */
+button,.btn{
+  -webkit-appearance:none;appearance:none;
+  margin:0;
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  font-synthesis:none;
+}
+/* iOS は :active が付かないことがあるため、元CSSの .btn:active を確実に効かせる補助（ontouchstart不要化） */
+.btn{-webkit-tap-highlight-color:transparent}
+
+/* ---- 音量スライダー: iOS の見た目を他と揃える ---- */
+.vol input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  height:30px;                         /* タップしやすい当たり判定 */
+  margin:0;padding:0;
+  background:transparent;
+  touch-action:pan-x;                  /* 横ドラッグを優先 */
+}
+.vol input[type=range]::-webkit-slider-runnable-track{
+  height:10px;border-radius:99px;
+  background:linear-gradient(#d6d6e0,#f4f4f8);
+  border:2.5px solid #111;
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.15);
+}
+.vol input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:24px;height:24px;margin-top:-9.5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 14%,#ff4a4a 32%,#c4000f);
+  border:3px solid #111;
+  box-shadow:0 3px 0 #111;
+}
+.vol input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:#e6e6ee;border:2.5px solid #111}
+.vol input[type=range]::-moz-range-progress{height:10px;border-radius:99px;background:#e60012}
+.vol input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#e60012;border:3px solid #111;box-shadow:0 3px 0 #111}
+
+/* ---- チェッカー帯: safe-area 部分は黒で埋め、柄は inset の内側に ----
+   上: ステータスバー(black-translucent=白文字)の背後を黒で塗り、柄は下端に揃える
+   下: ホームバーの背後を黒で塗り、柄は上端に揃える
+   inset=0 の環境では元デザインと完全に同じ見た目になる */
+.checker.t{
+  top:0;
+  height:calc(var(--strip) + var(--sat));
+  background:
+    conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) left bottom/22px 22px repeat-x,
+    #111;
+}
+.checker.b{
+  bottom:0;
+  height:calc(var(--strip) + var(--sab));
+  background:
+    conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) left top/22px 22px repeat-x,
+    #111;
+}
+
+/* ---- 飾りの旗もセーフエリア分ずらす ---- */
+.flag.l{top:calc(80px + var(--sat));left:calc(-40px + var(--sal))}
+.flag.r{bottom:calc(96px + var(--sab));right:calc(-40px + var(--sar))}
+
+/* ---- メインレイアウト: padding に inset を加算 ---- */
+main{
+  height:100%;
+  padding:
+    calc(36px + var(--sat))
+    calc(max(3vw,12px) + var(--sar))
+    calc(34px + var(--sab))
+    calc(max(3vw,12px) + var(--sal));
+}
+
+/* ---- HUD / ボタンは折り返さない（狭い iPhone で行が増えてリングが潰れるのを防ぐ） ---- */
+.hud{flex-wrap:nowrap}
+.plate b{white-space:nowrap}
+.tools{position:relative}
+.vol input{width:clamp(56px,16vw,130px)}
+/* 「画面ON固定中」バッジは HUD 行を押し広げないよう、ツール群の下に浮かせる */
+.wl{position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;z-index:5;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btns{flex-wrap:nowrap}
+.btns .btn{white-space:nowrap;flex:0 1 auto}
+@media (max-width:360px){
+  .btns .btn{flex:1 1 0;padding-inline:8px;font-size:17px}
+}
+
+/* ---- コースバーの影と「のこり」表示が重ならないよう少し離す ---- */
+.time{margin-top:6px}
+
+/* ---- タッチ端末ではキーボード操作のヒントは不要 ---- */
+@media (hover:none) and (pointer:coarse){
+  .hint{display:none}
+}
+
+/* ---- 縦向きで高さが低い端末（iPhone SE 等）の微調整 ---- */
+@media (orientation:portrait) and (max-height:700px){
+  main{gap:clamp(4px,1vh,10px)}
+  .banner{font-size:clamp(30px,7.4vw,56px);padding:6px 28px 10px}
+}
+
+/* =========================================================
+   横向き（低い高さ）: 左にリング、右に HUD / バナー / コース / ボタン
+   ========================================================= */
+@media (orientation:landscape) and (max-height:540px){
+  main{
+    max-width:none;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+    grid-template-rows:auto auto 1fr auto;
+    column-gap:clamp(12px,3vw,36px);
+    row-gap:clamp(4px,1.6vh,10px);
+    padding:
+      calc(var(--strip) + 8px + var(--sat))
+      calc(16px + var(--sar))
+      calc(var(--strip) + 8px + var(--sab))
+      calc(16px + var(--sal));
+  }
+  main>.hud{grid-column:2;grid-row:1;flex-wrap:nowrap}
+  .tools{gap:6px}
+  .vol input{width:clamp(60px,12vw,110px)}
+  main>.banner{grid-column:2;grid-row:2;font-size:clamp(24px,9vh,42px);padding:5px 24px 8px}
+  main>.stage{grid-column:1;grid-row:1/-1}
+  main>.stage+div{grid-column:2;grid-row:3;align-self:center}
+  main>.stage+div+div{grid-column:2;grid-row:4}
+  .ring{width:min(96cqw,100cqh,440px)}
+  .plate{padding:2px 12px 4px;border-width:3px}
+  .plate b{font-size:clamp(20px,6vh,30px)}
+  .vol{padding:2px 10px}
+  .btn.round{width:48px;min-height:48px;font-size:20px}
+  .course{height:24px}
+  .course .star{width:34px;height:34px}
+  .time{font-size:13px;margin-top:2px}
+  .pips span{width:clamp(22px,6.5vh,30px);font-size:12px}
+  .btns{margin-top:clamp(6px,2vh,12px)!important;gap:12px;flex-wrap:nowrap}
+  .btns .btn{flex:1 1 0;max-width:210px;padding-inline:10px;white-space:nowrap}
+  .btn{min-height:50px;font-size:clamp(16px,5vh,22px);padding:6px 22px 10px}
+  .hint{display:none}
+  .flag{display:none}
+}
+/* さらに低い横向き（iPhone SE 横 等） */
+@media (orientation:landscape) and (max-height:380px){
+  main>.banner{font-size:clamp(20px,8vh,30px)}
+  .btn{min-height:44px}
+  .pips span{width:22px;border-width:2px}
+}
+
+/* =========================================================
+   ホーム画面から起動（standalone）時の差分
+   ========================================================= */
+@media (display-mode:standalone){
+  html,body{overscroll-behavior:none}
+  body{cursor:default}
+  .hint{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .pips span.now{animation:none}
+}

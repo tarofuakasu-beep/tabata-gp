@@ -1,0 +1,23 @@
+/* Self-hosted subsets (Google Fonts, SIL OFL 1.1). Generated with pyftsubset:
+   ASCII + hiragana/katakana/CJK punctuation + fullwidth ASCII + all chars used in index.html. */
+@font-face{
+  font-family:"Dela Gothic One";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("../fonts/DelaGothicOne-Regular.woff2") format("woff2");
+}
+@font-face{
+  font-family:"M PLUS Rounded 1c";
+  font-style:normal;
+  font-weight:800;
+  font-display:swap;
+  src:url("../fonts/MPLUSRounded1c-800.woff2") format("woff2");
+}
+@font-face{
+  font-family:"M PLUS Rounded 1c";
+  font-style:normal;
+  font-weight:900;
+  font-display:swap;
+  src:url("../fonts/MPLUSRounded1c-900.woff2") format("woff2");
+}
