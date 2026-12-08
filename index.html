@@ -145,6 +145,24 @@ body.idle .num,body.rest .num{color:#ff3b3b}body.rest .num{color:#0a8fe0}body.fi
 .btn.round::after{left:22%;right:22%}
 .mute{--c1:#fff;--c2:#d6d6e0;--c3:transparent;color:#111}
 .hint{text-align:center;font-size:12px;color:rgba(255,255,255,.9);text-shadow:0 1px 0 #000}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.meta .time{text-align:left}
+.score{position:relative;display:flex;align-items:center;gap:6px;background:linear-gradient(#3a3a4a,#111);color:#fff;border:3px solid #fff;border-radius:14px;
+  padding:3px 12px 4px 6px;box-shadow:0 4px 0 #000,0 6px 10px rgba(0,0,0,.3);transform:skewX(-8deg);font-family:"Dela Gothic One";white-space:nowrap;flex:none}
+.score svg{width:28px;height:28px;flex:none;filter:drop-shadow(0 2px 0 #000)}
+.score small{display:block;font:900 9px/1 "M PLUS Rounded 1c";color:#ffd400;letter-spacing:.06em}
+.score b{font-weight:400;font-size:24px;line-height:1;color:#ffd400;font-variant-numeric:tabular-nums}
+.score i{font-style:normal;font-size:11px;color:#bbb;margin-left:3px}
+.score.bump{animation:bonk .5s cubic-bezier(.2,2,.4,1)}
+.score.glow{animation:bonk .5s cubic-bezier(.2,2,.4,1),glow 1s ease-out}
+@keyframes glow{0%{box-shadow:0 4px 0 #000,0 0 0 0 rgba(255,212,0,.9)}100%{box-shadow:0 4px 0 #000,0 0 0 18px rgba(255,212,0,0)}}
+.ripple{position:fixed;z-index:9;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid #ffd400;pointer-events:none;animation:rip .65s ease-out forwards}
+@keyframes rip{to{scale:7;opacity:0;border-width:1px}}
+.bonus{position:absolute;right:-8px;top:-15px;font:400 10px/1.3 "Dela Gothic One";color:#fff;background:linear-gradient(#ff8a00,#e60012);border:2px solid #fff;
+  border-radius:99px;padding:1px 7px;box-shadow:0 2px 0 #111;animation:bob .8s ease-in-out infinite}
+.fly{position:fixed;left:0;top:0;z-index:10;font:400 clamp(40px,11vw,64px)/1 "Dela Gothic One";color:#ffd400;-webkit-text-stroke:7px #111;paint-order:stroke fill;
+  text-shadow:0 5px 0 #111;pointer-events:none;white-space:nowrap}
+.fly.b15{color:#ff8a00}.fly small{font-size:.4em;display:block;text-align:center;color:#fff}
 .wl{font-size:11px;padding:2px 8px;border-radius:99px;background:#111;color:#7dff9c}
 .flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
 .flash.go{animation:fl .45s ease-out}
@@ -183,7 +201,14 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <div class="course"><div class="fill" id="fill"></div><div class="goal"></div>
       <svg class="star" id="star" viewBox="0 0 24 24" style="left:12px"><path d="M12 1.5l3.1 6.5 7.1.9-5.2 4.9 1.3 7-6.3-3.5-6.3 3.5 1.3-7L1.8 8.9l7.1-.9z" fill="#ffd400" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.6" cy="11" r="1.1"/><circle cx="14.4" cy="11" r="1.1"/></svg>
     </div>
-    <div class="time" id="time">のこり 3:50</div>
+    <div class="meta">
+      <div class="time" id="time">のこり 3:50</div>
+      <div class="score" id="score" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffc400" stroke="#111" stroke-width="1.8"/><circle cx="12" cy="12" r="7.6" fill="#ffe35a" stroke="#d08a00" stroke-width="1"/><path d="M12 6.2l1.7 3.6 3.9.5-2.9 2.7.7 3.9-3.4-1.9-3.4 1.9.7-3.9-2.9-2.7 3.9-.5z" fill="#fff" stroke="#c07000" stroke-width=".8" stroke-linejoin="round"/></svg>
+        <span><small>SCORE</small><b id="scoreN">0</b><i>PT</i></span>
+        <em class="bonus" id="bonus" hidden>BONUS +15</em>
+      </div>
+    </div>
   </div>
   <div>
     <div class="pips" id="pips"></div>
@@ -260,6 +285,16 @@ const SFX={
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.setValueAtTime(.18,t+.12);g.gain.linearRampToValueAtTime(.05,t+.15);g.gain.linearRampToValueAtTime(.2,t+.2);g.gain.setValueAtTime(.2,t+.6);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
       o.start(t);l.start(t);o.stop(t+.75);l.stop(t+.75)});
     N(t,.7,{ft:'bandpass',f:3000,q:4,v:.18});V(130,t,.18,{type:'sine',v:.45,to:50,r:.05})},
+  // coin "チャリン" (metallic: square + inharmonic sine partials)
+  coin(big){const t=ac.currentTime;
+    const ring=(f,at,v,len)=>{V(f,at,.03,{type:'square',v:v*.55,r:.04,lp:7000});[1,2.76,5.4].forEach((m,k)=>V(f*m,at,len,{type:'sine',v:v/(k*1.6+1),r:len*1.6,rev:.35,echo:k?0:.2}))};
+    ring(1174.7,t,.16,.05);ring(1760,t+.075,.18,.32);N(t,.05,{f:8000,v:.06});
+    if(!big)return;
+    // bonus: triple coin cascade + low hit + shimmering chord
+    ring(2349.3,t+.17,.14,.2);ring(2637,t+.25,.12,.2);ring(3520,t+.33,.13,.45);
+    V(110,t,.25,{type:'sine',v:.55,to:42,r:.08});N(t,.18,{f:1200,v:.18,ft:'bandpass',q:.8});
+    [76,83,88,92].forEach(n=>V(n2f(n),t+.1,.5,{type:'triangle',v:.06,r:.6,rev:.5,sus:.6}));
+    for(let k=0;k<6;k++)V(n2f(96+[0,4,7,12,16,19][k]),t+.42+k*.045,.04,{type:'sine',v:.05,r:.4,rev:.6})},
   // grand finale fanfare
   fanfare(){const t=ac.currentTime+.05,B=(n,s,d,v=.13)=>{V(n2f(n),t+s,d,{type:'sawtooth',v,r:.25,lp:3200,q:1.2,rev:.3,sus:.75,vib:d>.6?5.5:0});V(n2f(n),t+s,d,{type:'sawtooth',v:v*.8,r:.25,lp:2800,det:9,sus:.75})},
       C=(ns,s,d)=>ns.forEach(n=>{V(n2f(n),t+s,d,{type:'square',v:.045,r:.3,lp:1800,rev:.35,sus:.8});V(n2f(n),t+s,d,{type:'triangle',v:.06,r:.3})}),
@@ -281,7 +316,7 @@ const SFX={
 function sfx(k,a){if(!ac||muted)return;try{SFX[k](a)}catch(e){}}
 
 /* ================= TIMER ================= */
-const S={phase:'idle',set:1,t0:0,paused:0,running:false,fired:new Set,lastNum:null};
+const S={score:0,shown:0,phase:'idle',set:1,t0:0,paused:0,running:false,fired:new Set,lastNum:null};
 const DUR={ready:READY,work:WORK,rest:REST};
 const EVENTS={ready:[[0,'pu'],[1,'pu'],[2,'pu']],work:[[17,'tick',3],[18,'tick',2],[19,'tick',1]],rest:[[7,'pu'],[8,'pu'],[9,'pu']]};
 const el=()=>S.running?(performance.now()-S.t0)/1000:S.paused;
@@ -297,7 +332,7 @@ function tick(){
   for(const ev of EVENTS[ph])if(e>=ev[0]&&!S.fired.has(ev[0])){S.fired.add(ev[0]);if(e-ev[0]<.5)sfx(ev[1],ev[2]);if(ph==='ready')lamp(ev[0]+1)}
   if(e>=d){const over=e-d;
     if(ph==='ready'){sfx('paan');lamp(4);enter('work',over)}
-    else if(ph==='work'){if(S.set>=SETS){sfx('fanfare');finish();return}sfx('chime');enter('rest',over)}
+    else if(ph==='work'){award(S.set);if(S.set>=SETS){sfx('fanfare');finish();return}sfx('chime');enter('rest',over)}
     else if(ph==='rest'){sfx('whistle');S.set++;enter('work',over)}
   }
   render();
@@ -317,10 +352,26 @@ function render(){
   $('lamps').classList.toggle('on',ph==='ready'||(ph==='work'&&S.set===1&&e<1.2));
   const rem=remaining(),done=1-rem/TOTAL;$('fill').style.width=`calc(${(done*100).toFixed(2)}% - ${done*28}px)`;$('star').style.left=`calc(12px + ${(done*100).toFixed(2)}% - ${done*40}px)`;
   const rs=Math.ceil(rem);$('time').textContent=ph==='finish'?'全8セット完走！ おつかれさま！':`のこり ${Math.floor(rs/60)}:${String(rs%60).padStart(2,'0')}${S.running||ph==='idle'?'':'　— PAUSE —'}`;
-  $('sub').textContent={idle:'20秒運動 × 10秒休憩 × 8セット',ready:'スタートまで',work:S.set===SETS?'ラストスパート！':'全力でいこう！',rest:n<=3?'次のセットへ準備！':'ひと息ついて…',finish:'ALL 8 SETS CLEAR'}[ph];
+  $('sub').textContent={idle:'20秒運動 × 10秒休憩 × 8セット',ready:'スタートまで',work:S.set===SETS?'ラストスパート！ +15PT':S.set>=6?'ボーナスタイム！ +15PT':'全力でいこう！ +10PT',rest:n<=3?'次のセットへ準備！':'ひと息ついて…',finish:`SCORE ${S.score} PT`}[ph];
+  $('bonus').hidden=!((ph==='work'&&S.set>=6)||(ph==='rest'&&S.set>=5));
   $('pips').innerHTML=Array.from({length:SETS},(_,i)=>{const k=i+1,c=ph==='finish'||k<S.set||(k===S.set&&ph==='rest')?'done':(k===S.set&&ph!=='idle'?'now':'');return`<span class="${c}">${c==='done'?'★':k}</span>`}).join('');
   const sb=$('startBtn');const lbl=S.running?'❚❚ PAUSE':ph==='finish'?'▶ AGAIN':(ph==='idle'?'▶ START':'▶ RESUME');if(sb.textContent!==lbl){sb.textContent=lbl;sb.classList.toggle('pause',S.running)}
 }
+const ptsFor=k=>k>=6?15:10;
+function award(k){const pts=ptsFor(k);S.score+=pts;const target=S.score;
+  const f=document.createElement('div');f.className='fly'+(pts>10?' b15':'');f.innerHTML=`+${pts}${pts>10?'<small>BONUS!</small>':''}`;document.body.appendChild(f);
+  const r=$('ring').getBoundingClientRect(),sc=$('score').getBoundingClientRect(),fw=f.offsetWidth,fh=f.offsetHeight;
+  const x0=r.left+r.width/2-fw/2,y0=r.top+r.height*.3-fh/2,x1=sc.left+sc.width/2-fw/2,y1=sc.top+sc.height/2-fh/2;
+  const done=()=>{f.remove();sfx('coin',pts>10);const el=$('score');el.classList.remove('bump','glow');void el.offsetWidth;el.classList.add('bump');if(pts>10)el.classList.add('glow');sparkle(sc,pts>10);countTo(target)};
+  if(!f.animate){done();return}
+  const a=f.animate([{transform:`translate(${x0}px,${y0}px) scale(.2)`,opacity:0},{transform:`translate(${x0}px,${y0-30}px) scale(1.25)`,opacity:1,offset:.25},
+    {transform:`translate(${x0}px,${y0-30}px) scale(1)`,opacity:1,offset:.55},{transform:`translate(${x1}px,${y1}px) scale(.35)`,opacity:.9}],{duration:1100,easing:'cubic-bezier(.5,0,.6,1)'});
+  a.onfinish=done}
+function sparkle(sc,big){const x=sc.left+sc.width/2,y=sc.top+sc.height/2,n=big?14:6;
+  for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.4,sp=(big?3:2)+Math.random()*(big?4:2.5);
+    add(x,y,Math.cos(a)*sp,Math.sin(a)*sp,{star:true,c:i%3?'#ffd400':'#fff',life:big?38:26,g:.12,s:big?8+Math.random()*6:6+Math.random()*4})}
+  if(big){const r=document.createElement('div');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),700)}}
+function countTo(target){const from=S.shown,t0=performance.now();const st=now=>{const k=Math.min(1,(now-t0)/450);S.shown=Math.round(from+(target-from)*k);$('scoreN').textContent=S.shown;if(k<1&&S.score===target)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function finish(){S.running=false;S.paused=0;enter('finish');S.set=SETS;confetti();releaseWake()}
 function start(){initAudio();
   if(S.phase==='finish')resetAll(true);
@@ -328,7 +379,7 @@ function start(){initAudio();
   else{S.running=true;S.t0=performance.now()-S.paused*1000}
   grabWake();render();tick()}
 function pause(){S.paused=el();S.running=false;releaseWake();render()}
-function resetAll(silent){S.running=false;S.set=1;S.paused=0;S.lastNum=null;enter('idle');parts.length=0;releaseWake();render()}
+function resetAll(silent){S.running=false;S.score=0;S.shown=0;$('scoreN').textContent=0;document.querySelectorAll('.fly').forEach(f=>f.remove());S.set=1;S.paused=0;S.lastNum=null;enter('idle');parts.length=0;releaseWake();render()}
 function toggle(){initAudio();if(S.running){sfx('kacha');pause()}else{if(S.phase==='idle'||S.phase==='finish')sfx('pikon');else sfx('pikon');start()}}
 /* ================= WAKE LOCK ================= */
 TGPWake.onchange=a=>{$('wl').hidden=!a};
