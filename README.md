@@ -63,3 +63,14 @@ PC ではスペースキーでもスタート／一時停止できます。
 公開URLは Settings → Pages の上部、または Actions の実行結果に表示されます。
 
 > 補足: `.github/`・`BRIEF.md`・`README.md`・`head-meta.html`・`splash/links.html`・`_test_*` などの作業ファイルは公開されません（`.github/workflows/pages.yml` で除外）。
+
+---
+
+## 🛠️ MUSE工房（おまけ）
+
+Meta の AI「Muse」に作らせた小さなツール（例：MP3→WAV 変換）を、iPhone に無料で追加するためのページ。
+
+- 公開URL: `https://tarofuakasu-beep.github.io/tabata-gp/muse/`
+- 使い方: ページ内の「はじめての設定」にある文を Muse に覚えさせる → Muse が出したコードをコピー → 工房で「貼り付けて追加」 → 「📲 ホームに追加」
+- ツールはすべて iPhone の Safari 内で動き、ファイルは外部に送られません（ツールは隔離された iframe で実行）。
+- ツールのコードは URL（`#t=...`）に圧縮して入っているので、ホーム画面のアイコンだけで動きます。
