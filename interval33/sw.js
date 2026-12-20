@@ -1,6 +1,6 @@
 /* Interval 33 - Service Worker（オフライン対応）
  * キャッシュ名は 'tabata-gp-' で始めない（ルートの SW に消されないように）。 */
-const CACHE = 'interval33-v1';
+const CACHE = 'interval33-v2';
 const PRECACHE = [
   './',
   './index.html',

@@ -71,8 +71,43 @@ header{width:100%;max-width:440px;height:44px;display:flex;align-items:center;ju
 .icon-btn svg{width:20px;height:20px}
 .icon-btn:active{transform:scale(.92);background:rgba(255,255,255,.14)}
 .icon-btn .off{display:none}
-body.muted .icon-btn .on{display:none}
-body.muted .icon-btn .off{display:block}
+body.muted #sound .on{display:none}
+body.muted #sound .off{display:block}
+.hbtns{display:flex;gap:10px}
+#musicBtn{color:var(--faint)}
+body.mus #musicBtn{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+
+/* music */
+.music{display:none;width:min(100%,380px);border-radius:18px;overflow:hidden;background:rgba(255,255,255,.055);
+  border:.5px solid rgba(255,255,255,.08);flex:none}
+body.mus .music{display:block}
+.music .video{position:relative;width:100%;aspect-ratio:16/9;background:#0b0b0d}
+.music .video iframe,.music .video #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.music .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 24px;font-size:13px;color:var(--faint);pointer-events:none}
+.music .msg.tap{pointer-events:none;background:linear-gradient(transparent 55%,rgba(0,0,0,.7));align-items:end;padding-bottom:12px;color:var(--fg);font-weight:600}
+.music .bar{display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 14px}
+.eq{display:flex;align-items:flex-end;gap:2px;width:14px;height:14px;flex:none}
+.eq i{flex:1;height:30%;background:var(--accent);border-radius:1px;transition:background .9s}
+body.yt-playing .eq i{animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s!important}.eq i:nth-child(3){animation-delay:-.6s!important}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+.music .ttl{flex:1;min-width:0;overflow:hidden}
+.music .ttl b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music .ttl small{display:block;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtn{width:38px;height:38px;border:0;border-radius:50%;background:none;color:var(--fg);display:grid;place-items:center;cursor:pointer;flex:none}
+.mbtn svg{width:20px;height:20px}
+.mbtn:active{background:rgba(255,255,255,.1)}
+body.mus{--ring:clamp(150px,calc(100dvh - var(--sat) - var(--sab) - 500px),300px)}
+body.mus .dots{display:none}
+body.mus .stats{padding-top:10px}
+@media (max-height:760px){body.mus .next{display:none}}
+@media (max-height:700px){body.mus .stats{display:none}}
+@media (max-height:600px){
+  body.mus{--ring:clamp(120px,calc(100dvh - var(--sat) - var(--sab) - 420px),300px)}
+  body.mus .music{width:min(100%,320px)}
+  body.mus .ctl.main{width:72px;height:72px}
+  body.mus .ctl.side{width:54px;height:54px}
+}
 
 /* stage */
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.2dvh,30px);width:100%;min-height:0}
@@ -88,9 +123,9 @@ body.muted .icon-btn .off{display:block}
 body[data-phase="ready"] .knob,body[data-phase="done"] .knob{opacity:0}
 
 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 12px;border-radius:13px;
+.pill{display:inline-flex;align-items:center;gap:7px;height:clamp(20px,calc(var(--ring) * .085),26px);padding:0 12px;border-radius:13px;
   background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);
-  font-size:12.5px;font-weight:700;letter-spacing:.18em;padding-left:calc(12px + .18em)}
+  font-size:clamp(10px,calc(var(--ring) * .042),12.5px);font-weight:700;letter-spacing:.18em;padding-left:calc(12px + .18em)}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 body.paused .pill::before{animation:blink 1.2s ease-in-out infinite}
 .time{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;font-weight:200;font-variant-numeric:tabular-nums;
@@ -98,9 +133,9 @@ body.paused .pill::before{animation:blink 1.2s ease-in-out infinite}
 body.paused .time{animation:blink 1.6s ease-in-out infinite}
 body[data-phase="prep"] .time{font-size:calc(var(--ring) * .38)}
 body[data-phase="done"] .time{font-size:calc(var(--ring) * .105);font-weight:300;letter-spacing:.08em;margin:calc(var(--ring) * .06) 0 calc(var(--ring) * .05)}
-.round{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
+.round{font-size:clamp(12px,calc(var(--ring) * .05),15px);font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
 .round b{font-weight:600;color:var(--faint)}
-.next{margin-top:5px;font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;min-height:1.3em}
+.next{margin-top:5px;font-size:clamp(10.5px,calc(var(--ring) * .042),12.5px);color:var(--faint);font-variant-numeric:tabular-nums;min-height:1.3em}
 @keyframes blink{50%{opacity:.35}}
 
 /* 33 dots */
@@ -179,7 +214,13 @@ body[data-phase="done"] .ctl .again{display:block}
   .controls{padding-top:4px}
 }
 .side-col{display:contents}
-@media (orientation:landscape) and (max-height:520px){.side-col{display:flex}}
+@media (orientation:landscape) and (max-height:520px){
+  .side-col{display:flex}
+  body.mus{--ring:min(72dvh,300px)}
+  body.mus .stats{display:none}
+  body.mus .music{width:min(100%,330px)}
+  body.mus .side-col{gap:10px}
+}
 </style>
 </head>
 <body data-phase="ready">
@@ -188,10 +229,15 @@ body[data-phase="done"] .ctl .again{display:block}
 <main>
   <header>
     <div class="brand"><i></i>INTERVAL 33</div>
+    <div class="hbtns">
+    <button class="icon-btn" id="musicBtn" aria-label="音楽の表示切替">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>
+    </button>
     <button class="icon-btn" id="sound" aria-label="サウンド切替">
       <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
       <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
     </button>
+    </div>
   </header>
 
   <section class="stage">
@@ -214,6 +260,17 @@ body[data-phase="done"] .ctl .again{display:block}
 
     <div class="side-col">
       <div class="dots" id="dots" aria-label="ラウンド進捗"></div>
+
+      <div class="music" id="music">
+        <div class="video"><div id="yt"></div><div class="msg" id="ytMsg">音楽を読み込み中…</div></div>
+        <div class="bar">
+          <div class="eq"><i></i><i></i><i></i></div>
+          <div class="ttl"><b id="ytTitle">YouTube Mix</b><small id="ytSub">スタートで一緒に再生します</small></div>
+          <button class="mbtn" id="ytPrev" aria-label="前の曲"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 6.6v10.8c0 .7-.8 1.1-1.4.7l-7.6-5.4a.85.85 0 0 1 0-1.4l7.6-5.4c.6-.4 1.4 0 1.4.7z"/><rect x="5.5" y="5.5" width="3" height="13" rx="1"/></svg></button>
+          <button class="mbtn" id="ytNext" aria-label="次の曲"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 6.6v10.8c0 .7.8 1.1 1.4.7l7.6-5.4a.85.85 0 0 0 0-1.4L5.9 5.9c-.6-.4-1.4 0-1.4.7z"/><rect x="15.5" y="5.5" width="3" height="13" rx="1"/></svg></button>
+          <button class="mbtn" id="ytSrc" aria-label="曲のソースを変更"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></button>
+        </div>
+      </div>
 
       <div class="stats">
         <div class="stat"><small>経過</small><span id="elapsed">0:00:00</span></div>
@@ -257,6 +314,208 @@ body[data-phase="done"] .ctl .again{display:block}
 
 <label class="haptic" id="haptic" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 
+<script>
+/* ===== 音楽: YouTube Mix を再生しながらトレーニング =====
+ * ・YouTube の「Mix（RD〜）」は起点の曲に似た曲を自動でつないでくれるラジオ。
+ * ・最後まで（または7割以上）聴いた曲を「好き」として覚え、Mix が尽きたら
+ *   直近の「好き」な曲を起点に新しい Mix を作り直して流し続ける。
+ * ・タイマーの開始/一時停止/リセットに連動。プレーヤーは規約どおり画面に表示する。 */
+var Music = (function () {
+  'use strict';
+  var KEY = 'interval33:music';
+  var DEFAULT_SEED = 'H0qsdnaWWTo'; // 指定プレイリスト（RDH0qsdnaWWTo）の起点の曲
+  var M = { on: true, seed: DEFAULT_SEED, list: 'RD' + DEFAULT_SEED, liked: [], last: null };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) M = Object.assign(M, sv); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} }
+
+  var player = null, ready = false, wantPlay = false, current = null, maxFrac = 0, fadeTimer = 0, tapTimer = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var body = document.body;
+
+  function msg(text, tap) {
+    var m = $('ytMsg');
+    m.textContent = text || '';
+    m.style.display = text ? '' : 'none';
+    m.classList.toggle('tap', !!tap);
+  }
+  function setTitle(t, sub) { $('ytTitle').textContent = t; $('ytSub').textContent = sub; }
+
+  function markLiked(id) {
+    if (!id) return;
+    M.liked = M.liked.filter(function (x) { return x !== id; });
+    M.liked.unshift(id);
+    if (M.liked.length > 50) M.liked.length = 50;
+    save();
+  }
+  function bestSeed() { return M.liked[0] || M.last || M.seed; }
+
+  function load() {
+    if (window.YT && YT.Player) return create();
+    window.onYouTubeIframeAPIReady = create;
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = function () { msg('オフラインのため音楽は使えません（タイマーは使えます）'); };
+    document.head.appendChild(s);
+  }
+
+  function create() {
+    if (player) return;
+    var start = M.last || M.seed;
+    player = new YT.Player('yt', {
+      width: '100%', height: '100%',
+      videoId: start,
+      playerVars: { list: M.list, listType: 'playlist', playsinline: 1, rel: 0, modestbranding: 1, autoplay: 0, controls: 1, fs: 0 },
+      events: {
+        onReady: function () {
+          ready = true; msg('');
+          setTitle('YouTube Mix', 'スタートで一緒に再生します');
+          if (wantPlay) play();
+        },
+        onStateChange: onState,
+        onError: function () { // 埋め込み不可の曲などは飛ばす
+          setTimeout(function () { next(); }, 600);
+        }
+      }
+    });
+  }
+
+  function info() {
+    try { var d = player.getVideoData() || {}; return { id: d.video_id, title: d.title, author: d.author }; } catch (e) { return {}; }
+  }
+
+  function onState(e) {
+    var S = YT.PlayerState;
+    body.classList.toggle('yt-playing', e.data === S.PLAYING);
+    if (e.data === S.PLAYING) {
+      clearTimeout(tapTimer); msg('');
+      var d = info();
+      if (d.id && d.id !== current) { current = d.id; maxFrac = 0; M.last = d.id; save(); }
+      if (d.title) setTitle(d.title, d.author || 'YouTube');
+      track();
+    }
+    if (e.data === S.ENDED) {
+      markLiked(current);
+      // Mix の最後まで来たら、好きな曲から新しい Mix を作る
+      try {
+        var pl = player.getPlaylist() || [], idx = player.getPlaylistIndex();
+        if (!pl.length || idx >= pl.length - 1) reseed();
+      } catch (err) { reseed(); }
+    }
+  }
+
+  // 再生位置を見て「7割以上聴いた曲」を好きとして記録
+  var trackTimer = 0;
+  function track() {
+    clearInterval(trackTimer);
+    trackTimer = setInterval(function () {
+      if (!player || !player.getDuration) return;
+      var dur = player.getDuration(), t = player.getCurrentTime();
+      if (dur > 30) {
+        var f = t / dur;
+        if (f > maxFrac) maxFrac = f;
+        if (maxFrac >= 0.7 && M.liked[0] !== current) markLiked(current);
+      }
+    }, 5000);
+  }
+
+  function reseed(seed) {
+    seed = seed || bestSeed();
+    M.list = 'RD' + seed; save();
+    setTitle('次の Mix を準備中…', '好きそうな曲を探しています');
+    // index 1 = 起点の曲自体はとばす（もう聴いているので）
+    player.loadPlaylist({ listType: 'playlist', list: M.list, index: seed === current ? 1 : 0 });
+  }
+
+  function next() {
+    if (!ready) return;
+    try {
+      var pl = player.getPlaylist() || [], idx = player.getPlaylistIndex();
+      if (!pl.length || idx >= pl.length - 1) { reseed(); return; }
+    } catch (e) {}
+    player.nextVideo();
+  }
+  function prev() { if (ready) player.previousVideo(); }
+
+  function play() {
+    wantPlay = true;
+    if (!M.on) return;
+    if (!ready) return;
+    clearInterval(fadeTimer);
+    try { player.setVolume(100); player.unMute(); player.playVideo(); } catch (e) {}
+    // iPhone では最初の1回だけ動画を直接タップしないと再生できないことがある
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function () {
+      var st = player.getPlayerState && player.getPlayerState();
+      if (wantPlay && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) msg('▶ 動画をタップすると音楽が始まります', true);
+    }, 2500);
+  }
+  function pause() {
+    wantPlay = false;
+    clearTimeout(tapTimer);
+    if (ready) try { player.pauseVideo(); } catch (e) {}
+  }
+  function fadeOut() {
+    wantPlay = false;
+    if (!ready) return;
+    var v = 100;
+    clearInterval(fadeTimer);
+    fadeTimer = setInterval(function () {
+      v -= 5;
+      try { player.setVolume(Math.max(0, v)); } catch (e) {}
+      if (v <= 0) { clearInterval(fadeTimer); pause(); try { player.setVolume(100); } catch (e) {} }
+    }, 150);
+    // iPhone は音量を変えられないので、少し余韻を残して止める
+    setTimeout(pause, 3200);
+  }
+
+  function setOn(on) {
+    M.on = on; save();
+    body.classList.toggle('mus', on);
+    if (on) { load(); }
+    else pause();
+  }
+
+  // URL から動画ID / プレイリストIDを取り出す
+  function parse(url) {
+    url = (url || '').trim();
+    var v = null, list = null;
+    try {
+      var u = new URL(url);
+      v = u.searchParams.get('v');
+      list = u.searchParams.get('list');
+      if (/youtu\.be$/.test(u.hostname)) v = u.pathname.slice(1).split('/')[0];
+      var m = u.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/); if (m) v = m[1];
+    } catch (e) { if (/^[\w-]{11}$/.test(url)) v = url; }
+    if (list && /^RD[\w-]{11}$/.test(list) && !v) v = list.slice(2);
+    if (!v && !list) return null;
+    return { v: v, list: list || ('RD' + v) };
+  }
+
+  function change() {
+    var url = prompt('流したい曲かプレイリストの YouTube URL を貼り付けてください\n（曲だけでも、似た曲の Mix を自動で作ります）', '');
+    if (url === null) return;
+    var r = parse(url);
+    if (!r) { alert('YouTube の URL を読み取れませんでした'); return; }
+    M.seed = r.v || M.seed; M.list = r.list; M.last = r.v || null; save();
+    if (!ready) return;
+    var opts = { listType: 'playlist', list: r.list };
+    if (wantPlay) player.loadPlaylist(opts); else player.cuePlaylist(opts);
+    setTitle('読み込み中…', 'YouTube');
+  }
+
+  function init() {
+    body.classList.toggle('mus', M.on);
+    $('musicBtn').addEventListener('click', function () { setOn(!M.on); });
+    $('ytNext').addEventListener('click', next);
+    $('ytPrev').addEventListener('click', prev);
+    $('ytSrc').addEventListener('click', change);
+    if (M.on) load();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  return { play: play, pause: pause, fadeOut: fadeOut, isOn: function () { return M.on; } };
+})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -460,20 +719,24 @@ body[data-phase="done"] .ctl .again{display:block}
     save();
     if (window.TGPWake) TGPWake.enable();
     el.install.classList.remove('show');
+    Music.play();
   }
   function pause() {
     S.acc = elapsedMs(); S.startedAt = 0; save();
     if (window.TGPWake) TGPWake.disable();
+    Music.pause();
   }
   function finish(withSound) {
     S.acc = (TOTAL + PREP) * 1000; S.startedAt = 0; save();
     if (withSound) sound('done');
     if (window.TGPWake) TGPWake.disable();
+    Music.fadeOut();
   }
   function reset() {
     S.acc = 0; S.startedAt = 0; S.started = false; save();
     lastKey = null; lastSec = null;
     if (window.TGPWake) TGPWake.disable();
+    Music.pause();
     tick();
   }
   function skip() {
@@ -548,10 +811,12 @@ body[data-phase="done"] .ctl .again{display:block}
     toast('前回の続きから再開しました', 2400);
   }
   // 音とスリープ防止はユーザー操作が必要なので、最初のタップで有効化
+  var musicResumed = false;
   document.addEventListener('pointerdown', function () {
     if (!running()) return;
     if (!S.muted) ensureAudio();
     if (window.TGPWake && !TGPWake.active) TGPWake.enable();
+    if (!musicResumed) { musicResumed = true; Music.play(); }
   }, { capture: true, passive: true });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
